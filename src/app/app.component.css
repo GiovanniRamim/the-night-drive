@@ -1,0 +1,7 @@
+:host { display: grid; gap: var(--b-space); padding: var(--b-space); }
+.player { display: flex; flex-wrap: wrap; gap: var(--b-space); align-items: center; }
+.controls { flex: 1 1 20rem; }
+.video { flex: 0 1 20rem; }
+.scroll { max-height: 50vh; }
+.time { width: 15rem; }
+app-segment-progress { min-width: 12rem; }

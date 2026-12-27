@@ -1,0 +1,137 @@
+@import 'viberato-ui/styles/viberato.css';
+
+/* License: assets/fonts/sf-digital-readout/ShyFoundry Freeware EULA.pdf */
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-Medium.ttf') format('truetype');
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-Heavy.ttf') format('truetype');
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-LightObliq.ttf') format('truetype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-MediumObli.ttf') format('truetype');
+  font-weight: 400 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'SF Digital Readout';
+  src: url('./assets/fonts/sf-digital-readout/SFDigitalReadout-HeavyObliq.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Personal, non-commercial use only: see assets/fonts/the-darkest-night/misc/READ.txt */
+@font-face {
+  font-family: 'The Darkest Night';
+  src: url('./assets/fonts/the-darkest-night/TheDarkestNightGothic-j0Jy.ttf') format('truetype');
+  font-display: swap;
+}
+
+viberato-song-title h1,
+viberato-song-subtitle h2 {
+  font-family: 'SF Digital Readout', system-ui, sans-serif;
+  font-weight: normal;
+}
+
+/* Theme */
+:root {
+  --primary: #52ebe7;
+  --accent: #eef360;
+  --background: #000000;
+
+  color-scheme: dark;
+  accent-color: var(--primary);
+
+  --b-bg: var(--background);
+  --b-text: var(--primary);
+  --b-muted: color-mix(in srgb, var(--primary) 70%, var(--background));
+  --b-border: color-mix(in srgb, var(--primary) 35%, var(--background));
+  --b-accent: var(--accent);
+  --b-on-accent: var(--background);
+  --accent-font-color: var(--background);
+}
+
+/* Player buttons */
+.transport { display: flex; gap: 0.5rem; }
+.transport app-digital-display { flex: 1; }
+
+/* Play/pause toggle, as tall as the song title and progress bar */
+.now-playing { display: flex; gap: var(--b-space); }
+.now-playing-info { flex: 1; min-width: 0; display: grid; gap: var(--b-space); }
+.now-playing viberato-play-pause-toggle-button { position: relative; flex: 0 0 7rem; }
+.now-playing viberato-play-pause-toggle-button > span:not([hidden]) { position: absolute; inset: 0; }
+.now-playing viberato-play-pause-toggle-button app-digital-display { height: 100%; box-sizing: border-box; }
+
+/* Song table */
+viberato-generic-table .b-table {
+  font-weight: bolder;
+  font-family: 'SF Digital Readout', monospace;
+}
+/* Overrides the library's highlight: the current song is shown by the inverted displays. */
+viberato-generic-table tr.currentSong {
+  background: transparent;
+  color: var(--b-text);
+}
+viberato-generic-table app-digital-display.cell {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: var(--b-bg);
+  color: var(--b-text);
+}
+viberato-generic-table td:has(> app-digital-display.cell) {
+  position: relative;
+  padding: 0;
+}
+viberato-generic-table th:has(> app-digital-display.cell) {
+  position: relative;
+  height: 1.75rem;
+  padding: 0;
+}
+/* Gives the column its width, since the display is positioned over the cell. */
+viberato-generic-table td:has(> app-digital-display.cell)::after {
+  content: '';
+  display: block;
+  width: 14rem;
+}
+
+/* Row height of the song table */
+viberato-generic-table .b-table tbody td {
+  height: 2.5rem;
+}
+
+/* Tab buttons */
+.tabs { display: flex; gap: 0.5rem; }
+.tabs app-digital-display { flex: 1; }
+
+/* Global Styles */
+html, body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--background);
+  color: var(--b-text);
+}
