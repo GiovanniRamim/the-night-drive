@@ -1,13 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 
-const SEGMENTS = 192;
+const MOBILE_SEGMENTS = 96;
+const DESKTOP_SEGMENTS = MOBILE_SEGMENTS * 2;
+/** Screens at least this wide count as desktop. */
+const DESKTOP_QUERY = '(min-width: 768px)';
 
 /** A row of bars that light up with playback. An invisible range input handles seeking. */
 @Component({
   selector: 'app-segment-progress',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @for (segment of segments; track segment) {
+    @for (segment of segments(); track segment) {
       <span [class.lit]="segment < lit()"></span>
     }
     <input
@@ -36,8 +48,21 @@ export class SegmentProgressComponent {
   readonly duration = input(0);
   readonly seek = output<number>();
 
-  readonly segments = Array.from({ length: SEGMENTS }, (_, index) => index);
-  readonly lit = computed(() =>
-    this.duration() ? Math.round((this.currentTime() / this.duration()) * SEGMENTS) : 0,
+  private readonly desktop = signal(false);
+  readonly segments = computed(() =>
+    Array.from({ length: this.desktop() ? DESKTOP_SEGMENTS : MOBILE_SEGMENTS }, (_, index) => index),
   );
+  readonly lit = computed(() =>
+    this.duration()
+      ? Math.round((this.currentTime() / this.duration()) * this.segments().length)
+      : 0,
+  );
+
+  constructor() {
+    const query = matchMedia(DESKTOP_QUERY);
+    const update = () => this.desktop.set(query.matches);
+    update();
+    query.addEventListener('change', update);
+    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
+  }
 }
