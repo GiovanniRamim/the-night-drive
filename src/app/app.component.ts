@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { RandomPlaybackService } from './random-playback.service';
 import {
   GenericTableColumn,
   Song,
@@ -8,10 +9,10 @@ import {
   ViberatoDeletePlaylistDirective,
   ViberatoGenericTableComponent,
   ViberatoLoaderComponent,
+  ViberatoModalComponent,
   ViberatoNextSongDirective,
   ViberatoPanelComponent,
   ViberatoPlayPauseToggleButtonComponent,
-  ViberatoPlaybackService,
   ViberatoPlaylistService,
   ViberatoPreviousSongDirective,
   ViberatoQueueService,
@@ -41,6 +42,7 @@ function formatTime(seconds: number): string {
     ViberatoDeletePlaylistDirective,
     ViberatoGenericTableComponent,
     ViberatoLoaderComponent,
+    ViberatoModalComponent,
     ViberatoNextSongDirective,
     ViberatoPanelComponent,
     ViberatoPlayPauseToggleButtonComponent,
@@ -58,7 +60,9 @@ function formatTime(seconds: number): string {
 })
 export class AppComponent {
   readonly catalog = inject(ViberatoCatalogService);
-  readonly playback = inject(ViberatoPlaybackService);
+  readonly playback = inject(RandomPlaybackService);
+  readonly searchOpen = signal(false);
+  private readonly searchInput = viewChild<ElementRef<HTMLInputElement>>('search');
   readonly playlists = inject(ViberatoPlaylistService);
   readonly queue = inject(ViberatoQueueService);
   readonly records = inject(ViberatoSongsRecordService);
@@ -94,5 +98,10 @@ export class AppComponent {
 
   constructor() {
     this.catalog.load();
+    effect(() => this.searchInput()?.nativeElement.focus());
+  }
+
+  closeSearchOnBackdrop(event: Event): void {
+    if (event.target === event.currentTarget) this.searchOpen.set(false);
   }
 }

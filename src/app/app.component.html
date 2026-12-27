@@ -63,16 +63,32 @@
 
   @switch (tab()) {
     @case ('Repository') {
+      <div class="toolbar">
+        <app-digital-display
+          icon="random"
+          label="Random"
+          [toggled]="playback.random()"
+          [invert]="playback.random()"
+          (pressed)="playback.random.set(!playback.random())"
+        />
+        <app-digital-display icon="search" label="Search songs" (pressed)="searchOpen.set(true)" />
+      </div>
+      @if (searchOpen()) {
+        <viberato-modal (click)="closeSearchOnBackdrop($event)" (keydown.escape)="searchOpen.set(false)">
+          <input
+            #search
+            type="search"
+            aria-label="Search songs"
+            placeholder="Search"
+            [value]="query()"
+            (input)="query.set(search.value)"
+            (keydown.enter)="searchOpen.set(false)"
+            [viberatoSearchForSong]="query()"
+          />
+          <viberato-button (click)="searchOpen.set(false)">Close</viberato-button>
+        </viberato-modal>
+      }
       <viberato-panel class="scroll">
-      <input
-        #search
-        type="search"
-        aria-label="Search songs"
-        placeholder="Search"
-        [value]="query()"
-        (input)="query.set(search.value)"
-        [viberatoSearchForSong]="query()"
-      />
       @if (catalog.loading()) {
         <viberato-loader />
       }

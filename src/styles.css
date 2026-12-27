@@ -121,6 +121,10 @@ viberato-generic-table .b-table tbody td {
   height: 2.5rem;
 }
 
+/* Repository buttons */
+.toolbar { display: flex; gap: 0.5rem; }
+.toolbar app-digital-display { flex: 1; }
+
 /* Tab buttons */
 .tabs { display: flex; gap: 0.5rem; }
 .tabs app-digital-display { flex: 1; }
