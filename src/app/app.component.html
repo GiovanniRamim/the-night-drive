@@ -31,12 +31,19 @@
         <app-digital-display icon="previous"  label="Previous" viberatoPreviousSong />
         <app-digital-display icon="stop"  label="Stop" viberatoStopSong />
         <app-digital-display icon="next"  label="Next" viberatoNextSong />
+        <app-digital-display
+          icon="video"
+          label="Video"
+          [toggled]="youtube.frameExpanded()"
+          [invert]="youtube.frameExpanded()"
+          (pressed)="youtube.setFrameExpanded(!youtube.frameExpanded())"
+        />
       </div>
       @if (youtube.error(); as error) {
         <p role="alert">{{ error }}</p>
       }
     </div>
-    <viberato-youtube-frame class="video" (hostReady)="youtube.attach($event)" />
+    <viberato-youtube-frame class="video" [expanded]="youtube.frameExpanded()" (hostReady)="youtube.attach($event)" />
   </div>
 </viberato-panel>
 
