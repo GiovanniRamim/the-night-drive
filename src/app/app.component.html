@@ -31,19 +31,24 @@
         <app-digital-display icon="previous"  label="Previous" viberatoPreviousSong />
         <app-digital-display icon="stop"  label="Stop" viberatoStopSong />
         <app-digital-display icon="next"  label="Next" viberatoNextSong />
-        <app-digital-display
-          icon="video"
-          label="Video"
-          [toggled]="youtube.frameExpanded()"
-          [invert]="youtube.frameExpanded()"
-          (pressed)="youtube.setFrameExpanded(!youtube.frameExpanded())"
-        />
+        @for (option of screens; track option.id) {
+          <app-digital-display
+            [icon]="option.icon"
+            [label]="option.label"
+            [toggled]="screen() === option.id"
+            [invert]="screen() === option.id"
+            (pressed)="showScreen(option.id)"
+          />
+        }
       </div>
       @if (youtube.error(); as error) {
         <p role="alert">{{ error }}</p>
       }
     </div>
     <viberato-youtube-frame class="video" [expanded]="youtube.frameExpanded()" (hostReady)="youtube.attach($event)" />
+    @if (screen() === 'thumbnail' && thumbnail()) {
+      <app-image-display class="video" [source]="thumbnail()" [label]="'Thumbnail of ' + displayTitle()" [nodeSize]="3" />
+    }
   </div>
 </viberato-panel>
 

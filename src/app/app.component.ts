@@ -26,6 +26,8 @@ import {
 } from 'viberato-ui';
 import { DigitalDisplayComponent, DigitalIcon } from './digital-display.component';
 import { SegmentProgressComponent } from './segment-progress.component';
+import { ImageDisplayComponent } from './image-display.component';
+import { ImageDisplayService } from './image-display.service';
 
 type Tab = 'Repository' | 'Queue' | 'Playlists' | 'Song records';
 
@@ -51,6 +53,7 @@ function formatTime(seconds: number): string {
     ViberatoRemoveSongFromPlaylistDirective,
     ViberatoSearchForSongDirective,
     DigitalDisplayComponent,
+    ImageDisplayComponent,
     SegmentProgressComponent,
     ViberatoStopSongDirective,
     ViberatoYoutubeFrameComponent,
@@ -80,6 +83,25 @@ export class AppComponent {
     const song = this.playback.currentSong();
     return song ? [song.artist, song.title].filter(Boolean).join(' - ') : '';
   });
+  private readonly images = inject(ImageDisplayService);
+  readonly thumbnail = computed(() => {
+    const id = this.playback.currentSong()?.youtubeId;
+    return id ? this.images.thumbnailUrl(id) : '';
+  });
+  /** What to show in the video's place while the video is minimized. */
+  private readonly alternative = signal<'thumbnail' | 'none'>('none');
+  readonly screen = computed(() => (this.youtube.frameExpanded() ? 'video' : this.alternative()));
+  readonly screens = [
+    { id: 'video', icon: 'video', label: 'Show YouTube video' },
+    { id: 'thumbnail', icon: 'thumbnail', label: 'Show digital thumbnail' },
+    { id: 'none', icon: 'hidden', label: 'Show nothing' },
+  ] as const;
+
+  showScreen(screen: 'video' | 'thumbnail' | 'none'): void {
+    if (screen !== 'video') this.alternative.set(screen);
+    this.youtube.setFrameExpanded(screen === 'video');
+  }
+
   readonly displayTime = computed(
     () => `${formatTime(this.playback.currentTime())} - ${formatTime(this.playback.duration())}`
   );
