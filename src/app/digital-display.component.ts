@@ -57,7 +57,7 @@ const SCROLL_MS = 90;
   template: `<canvas
       #canvas
       role="img"
-      [attr.aria-hidden]="icon() ? 'true' : null"
+      [attr.aria-hidden]="icon() || progress() !== null ? 'true' : null"
       [attr.aria-label]="text()"
       [style.height]="fill() ? '100%' : (letterSize() * (bordered() ? 11 : 9)) / 7 + 'px'"
     ></canvas>
@@ -130,6 +130,8 @@ export class DigitalDisplayComponent {
   readonly label = input('');
   /** Pressed state of a toggle button, announced to screen readers. */
   readonly toggled = input<boolean | null>(null);
+  /** From 0 to 1. Turns the display into segments: one per node column, lit up to this point. */
+  readonly progress = input<number | null>(null);
   readonly pressed = output<void>();
   /** True for a moment after a click, to invert the display. */
   private readonly flashing = signal(false);
@@ -238,11 +240,15 @@ export class DigitalDisplayComponent {
     context.fillStyle = color;
     const invert = this.invert() !== this.flashing();
     const border = this.inset();
+    const progress = this.progress();
+    const segments = progress === null ? 0 : Math.round(progress * columns);
 
     for (let x = 0; x < columns; x++) {
       const index = x - border;
       const inside = index >= 0 && x < columns - border;
-      const mask = this.icon()
+      const mask = progress !== null
+        ? (x < segments ? 0b1111111 : 0)
+        : this.icon()
         ? (lit[x - Math.floor((columns - lit.length) / 2)] ?? 0) // icons are centered
         : inside
           ? (lit[scrolling ? (index + this.offset) % loop : index] ?? 0)

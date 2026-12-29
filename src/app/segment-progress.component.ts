@@ -1,27 +1,13 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  DestroyRef,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { DigitalDisplayComponent } from './digital-display.component';
 
-const MOBILE_SEGMENTS = 96;
-const DESKTOP_SEGMENTS = MOBILE_SEGMENTS * 2;
-/** Screens at least this wide count as desktop. */
-const DESKTOP_QUERY = '(min-width: 768px)';
-
-/** A row of bars that light up with playback. An invisible range input handles seeking. */
+/** A digital display whose columns light up with playback. An invisible range input handles seeking. */
 @Component({
   selector: 'app-segment-progress',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [DigitalDisplayComponent],
   template: `
-    @for (segment of segments(); track segment) {
-      <span [class.lit]="segment < lit()"></span>
-    }
+    <app-digital-display [progress]="progress()" [letterSize]="25" [borderColumns]="0" />
     <input
       type="range"
       aria-label="Seek"
@@ -35,11 +21,13 @@ const DESKTOP_QUERY = '(min-width: 768px)';
     />
   `,
   styles: `
-    :host { position: relative; display: flex; justify-content: space-between; gap: 1px; height: 2rem; }
+    :host { position: relative; display: block; }
     :host:focus-within { outline: 2px solid var(--b-accent); outline-offset: 2px; }
-    span { flex: 0 1 3px; background: var(--b-text); opacity: 0.12; }
-    span.lit { opacity: 1; }
-    input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    app-digital-display { padding: 0; }
+    input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; appearance: none; }
+    /* A thin thumb makes the clicked column match the seek position. */
+    input::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
+    input::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
     input:disabled { cursor: default; }
   `,
 })
@@ -48,21 +36,7 @@ export class SegmentProgressComponent {
   readonly duration = input(0);
   readonly seek = output<number>();
 
-  private readonly desktop = signal(false);
-  readonly segments = computed(() =>
-    Array.from({ length: this.desktop() ? DESKTOP_SEGMENTS : MOBILE_SEGMENTS }, (_, index) => index),
+  readonly progress = computed(() =>
+    this.duration() ? this.currentTime() / this.duration() : 0,
   );
-  readonly lit = computed(() =>
-    this.duration()
-      ? Math.round((this.currentTime() / this.duration()) * this.segments().length)
-      : 0,
-  );
-
-  constructor() {
-    const query = matchMedia(DESKTOP_QUERY);
-    const update = () => this.desktop.set(query.matches);
-    update();
-    query.addEventListener('change', update);
-    inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
-  }
 }
